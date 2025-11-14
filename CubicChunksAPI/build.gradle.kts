@@ -14,6 +14,8 @@ plugins {
 val licenseYear: String by project
 val projectName: String by project
 val doRelease: String by project
+val minecraftVersion: String by project
+val forgeVersion: String by project
 
 group = "io.github.opencubicchunks"
 
@@ -26,7 +28,7 @@ mcGitVersion {
     setCommitVersion("tags/v0.0", "0.0")
 }
 
-java.toolchain.languageVersion.set(JavaLanguageVersion.of(8))
+java.toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 
 repositories {
     mavenCentral()
@@ -39,11 +41,11 @@ repositories {
 }
 
 dependencies {
-    minecraft(group = "net.minecraftforge", name = "forge", version = "1.12.2-14.23.5.2860")
+    minecraft("net.minecraftforge:forge:$minecraftVersion-$forgeVersion")
 }
 
 minecraft {
-    mappings("stable", "39-1.12")
+    mappings("official", minecraftVersion)
 }
 
 idea {
@@ -60,19 +62,19 @@ tasks {
         exclude("LICENSE.txt")
         manifest {
             attributes(
-                    "Specification-Title" to project.name,
-                    "Specification-Version" to project.version,
-                    "Specification-Vendor" to "OpenCubicChunks",
-                    "Implementation-Title" to "${project.group}.${project.name.toLowerCase().replace(' ', '_')}",
-                    "Implementation-Version" to project.version,
-                    "Implementation-Vendor" to "OpenCubicChunks",
-                    "Implementation-Timestamp" to DateTimeFormatter.ISO_INSTANT.format(Instant.now())
+                "Specification-Title" to project.name,
+                "Specification-Version" to project.version,
+                "Specification-Vendor" to "OpenCubicChunks",
+                "Implementation-Title" to "${project.group}.${project.name.lowercase().replace(' ', '_')}",
+                "Implementation-Version" to project.version,
+                "Implementation-Vendor" to "OpenCubicChunks",
+                "Implementation-Timestamp" to DateTimeFormatter.ISO_INSTANT.format(Instant.now())
             )
         }
     }
 
     afterEvaluate {
-        getByName("reobfJar").enabled = false;
+        getByName("reobfJar").enabled = false
     }
 
     compileJava {
@@ -85,13 +87,13 @@ tasks {
         exclude("LICENSE.txt")
         manifest {
             attributes(
-                    "Specification-Title" to project.name,
-                    "Specification-Version" to project.version,
-                    "Specification-Vendor" to "OpenCubicChunks",
-                    "Implementation-Title" to "${project.group}.${project.name.toLowerCase().replace(' ', '_')}",
-                    "Implementation-Version" to project.version,
-                    "Implementation-Vendor" to "OpenCubicChunks",
-                    "Implementation-Timestamp" to DateTimeFormatter.ISO_INSTANT.format(Instant.now())
+                "Specification-Title" to project.name,
+                "Specification-Version" to project.version,
+                "Specification-Vendor" to "OpenCubicChunks",
+                "Implementation-Title" to "${project.group}.${project.name.lowercase().replace(' ', '_')}",
+                "Implementation-Version" to project.version,
+                "Implementation-Vendor" to "OpenCubicChunks",
+                "Implementation-Timestamp" to DateTimeFormatter.ISO_INSTANT.format(Instant.now())
             )
         }
     }
@@ -103,6 +105,7 @@ tasks {
     publish {
         dependsOn("reobfAllJar")
     }
+
     allJar.finalizedBy("reobfAllJar")
 
     val deobfSrcJar by creating(Jar::class) {
@@ -152,7 +155,6 @@ publishing {
                     developerConnection.set("scm:git:ssh://git@github.com:OpenCubicChunks/CubicChunks.git")
                     url.set("https://github.com/OpenCubicChunks/CubicChunks")
                 }
-
                 licenses {
                     license {
                         name.set("The MIT License")
@@ -160,15 +162,12 @@ publishing {
                         distribution.set("repo")
                     }
                 }
-
                 developers {
                     developer {
                         id.set("Barteks2x")
                         name.set("Barteks2x")
                     }
-                    // TODO: add more developers
                 }
-
                 issueManagement {
                     system.set("github")
                     url.set("https://github.com/OpenCubicChunks/CubicChunks/issues")
@@ -187,7 +186,6 @@ publishing {
             val localUrl = "$buildDir/mvnrepo"
             val releasesRepoUrl = "https://oss.sonatype.org/service/local/staging/deploy/maven2"
             val snapshotsRepoUrl =  "https://oss.sonatype.org/content/repositories/snapshots"
-
             setUrl(if (local) localUrl else if (doRelease.toBoolean()) releasesRepoUrl else snapshotsRepoUrl)
             if (!local) {
                 credentials {
@@ -201,7 +199,6 @@ publishing {
 
 signing {
     isRequired = false
-    // isRequired = gradle.taskGraph.hasTask("uploadArchives")
     sign(configurations.archives.get())
 }
 

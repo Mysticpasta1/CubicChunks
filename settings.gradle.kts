@@ -1,18 +1,14 @@
 pluginManagement {
     repositories {
-        maven {
-            setUrl("https://maven.minecraftforge.net/")
-        }
+        maven { url = uri("https://maven.minecraftforge.net/") }
         gradlePluginPortal()
         mavenCentral()
-        maven {
-            setUrl("https://repo.spongepowered.org/repository/maven-public/")
-        }
+        maven { url = uri("https://repo.spongepowered.org/repository/maven-public/") }
     }
     resolutionStrategy {
         eachPlugin {
             if (requested.id.id == "net.minecraftforge.gradle") {
-                useModule("${requested.id}:ForgeGradle:${requested.version}")
+                useModule("${requested.id.id}:ForgeGradle:${requested.version}")
             }
             if (requested.id.id == "org.spongepowered.mixin") {
                 useModule("org.spongepowered:mixingradle:${requested.version}")
@@ -20,9 +16,12 @@ pluginManagement {
         }
     }
 }
+
 rootProject.name = "CubicChunks"
+
 includeBuild("CubicChunksAPI") {
     dependencySubstitution {
-        substitute(module("io.github.opencubicchunks:cubicchunks-api")).using(project(":"))
+        substitute(module("io.github.opencubicchunks:cubicchunks-api"))
+            .using(project(":"))
     }
 }
